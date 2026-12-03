@@ -1440,3 +1440,94 @@ def update_trip_data_only(
 
         if cursor.rowcount == 0:
             raise ValueError("Поездка не найдена или недоступна.")
+def merge_trip_addresses(
+    trip_id: int,
+    user_id: int,
+    address_results: list[dict],
+) -> int:
+    """
+    Добавляет найденные адреса в актуальную версию маршрута.
+
+    Не изменяет бюджет и расходы.
+    Пропускает активности, координаты которых уже изменились.
+    Возвращает количество сохранённых адресов.
+    """
+    import json
+
+    with _conn() as connection:
+        # Не даём другой записи вклиниться между чтением
+        # актуального маршрута и сохранением адресов.
+        connection.execute("BEGIN IMMEDIATE")
+
+        trip = connection.execute(
+            """
+            SELECT data
+            FROM trips
+            WHERE id = ? AND user_id = ?
+            """,
+            (trip_id, user_id),
+        ).fetchone()
+
+        if not trip:
+            raise ValueError("Поездка не найдена или недоступна.")
+
+        current_data = json.loads(trip["data"])
+        saved_count = 0
+
+        for result in address_results:
+            address = str(result.get("address") or "").strip()
+
+            if not address:
+                continue
+
+            try:
+                activity = current_data["days"][
+                    result["day_index"]
+                ]["activities"][result["activity_index"]]
+
+                # Проверяем, что это всё ещё та же точка.
+                same_coordinates = (
+                    float(activity["lat"]) == float(result["lat"])
+                    and float(activity["lon"]) == float(result["lon"])
+                )
+
+                same_title = (
+                    str(activity.get("title") or "")
+                    == str(result.get("title") or "")
+                )
+
+            except (
+                KeyError,
+                IndexError,
+                TypeError,
+                ValueError,
+                OverflowError,
+            ):
+                continue
+
+            if not same_coordinates or not same_title:
+                continue
+
+            # Уже заполненные адреса не перезаписываем.
+            if str(activity.get("address") or "").strip():
+                continue
+
+            activity["address"] = address
+            activity["address_source"] = "dadata_reverse_geocoding"
+            saved_count += 1
+
+        if saved_count:
+            connection.execute(
+                """
+                UPDATE trips
+                SET data = ?
+                WHERE id = ? AND user_id = ?
+                """,
+                (
+                    json.dumps(current_data, ensure_ascii=False),
+                    trip_id,
+                    user_id,
+                ),
+            )
+
+    return saved_count
