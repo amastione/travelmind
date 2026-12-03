@@ -2701,6 +2701,10 @@ try:
     )
 
     passport_expenses = db.get_expenses(trip_id)
+    passport_personal_items = db.get_personal_items(
+        trip_id=trip_id,
+        user_id=user_id,
+    )
 
     offline_passport_pdf = build_offline_passport_pdf(
         trip=trip,
@@ -2709,6 +2713,7 @@ try:
         checklist_sections=passport_checklist_sections,
         checklist_statuses=passport_checklist_statuses,
         checklist_key_builder=checklist_item_key,
+        personal_items=passport_personal_items,
     )
 
     st.download_button(
