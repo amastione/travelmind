@@ -5261,7 +5261,6 @@ with tab_tips:
         )
     
         checklist_sections = get_preparation_checklist(data)
-        packing = data.get("packing") or []
     
         all_checklist_items = []
     
@@ -5271,10 +5270,7 @@ with tab_tips:
                     (section_title, text_value(item_text))
                 )
     
-        for item_text in packing:
-            all_checklist_items.append(
-                ("Что взять с собой", text_value(item_text))
-            )
+        
     
         saved_checklist_statuses = db.get_checklist_statuses(
             trip_id=trip_id,
