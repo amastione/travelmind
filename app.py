@@ -13,7 +13,7 @@ import site_access
 
 st.set_page_config(
     page_title="TravelMind — AI-планировщик путешествий",
-    page_icon="travelmind-icon-512.png"",
+    page_icon="travelmind-icon-512.png",
     layout="centered",
     initial_sidebar_state="expanded",
 )
