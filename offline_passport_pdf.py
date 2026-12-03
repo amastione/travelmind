@@ -10,6 +10,7 @@ from html import escape, unescape
 import re
 from reportlab.lib.utils import ImageReader
 from reportlab.platypus import Image
+import qrcode
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
@@ -80,6 +81,47 @@ def _format_money(value: Any, currency: str) -> str:
 
     return f"{number} {currency}"
 
+def _yandex_maps_qr(
+    lat: Any,
+    lon: Any,
+    size: float = 1.55 * cm,
+) -> Image | None:
+    """
+    Создаёт QR-код со ссылкой на точку в Яндекс Картах.
+
+    В ссылке Яндекс Карт координаты указываются как:
+    долгота,широта — lon,lat.
+    """
+    try:
+        latitude = float(lat)
+        longitude = float(lon)
+    except (TypeError, ValueError):
+        return None
+
+    yandex_maps_url = (
+        "https://yandex.ru/maps/"
+        f"?pt={longitude},{latitude}&z=16&l=map"
+    )
+
+    try:
+        qr_image = qrcode.make(yandex_maps_url)
+
+        image_buffer = BytesIO()
+        qr_image.save(image_buffer, format="PNG")
+        image_buffer.seek(0)
+
+        qr = Image(
+            image_buffer,
+            width=size,
+            height=size,
+        )
+        qr.hAlign = "CENTER"
+
+        return qr
+    except Exception:
+        # QR — дополнительная функция, которая не должна мешать
+        # созданию PDF, если библиотека или изображение недоступны.
+        return None
 
 def _register_cyrillic_font() -> tuple[str, str]:
     """
