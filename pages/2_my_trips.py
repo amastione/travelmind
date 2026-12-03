@@ -11,6 +11,7 @@ import branding
 import cover_selector
 import db
 import site_access
+from preparation_checklist import get_preparation_progress
 
 
 st.set_page_config(
@@ -239,7 +240,50 @@ h3 {
     font-size: 0.84rem;
     font-weight: 650;
 }
+/* ==========================================================
+   ПРОГРЕСС ПОДГОТОВКИ
+   ========================================================== */
 
+.tm-preparation {
+    margin-top: 1rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.tm-preparation-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    color: #C9D7EA;
+    font-size: 0.86rem;
+    font-weight: 650;
+}
+
+.tm-preparation-percent {
+    color: #67E8F9;
+    font-weight: 800;
+}
+
+.tm-preparation-track {
+    overflow: hidden;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16);
+}
+
+.tm-preparation-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(
+        90deg,
+        #06B6D4,
+        #22D3EE,
+        #8B5CF6
+    );
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.34);
+}
 .tm-empty {
     margin-top: 1rem;
     padding: 2.6rem 1.5rem;
@@ -823,6 +867,26 @@ for trip in trips:
     budget = float(trip_value(trip, "budget", 0) or 0)
     currency = escape(str(trip_value(trip, "currency", "")))
 
+    trip_data = get_trip_data(trip)
+
+    try:
+        checklist_statuses = db.get_checklist_statuses(
+            trip_id=trip_id,
+            user_id=user_id,
+        )
+
+        completed_items, total_items, progress_percent = (
+            get_preparation_progress(
+                trip_id=trip_id,
+                data=trip_data,
+                checklist_statuses=checklist_statuses,
+            )
+        )
+    except (ValueError, TypeError):
+        completed_items = 0
+        total_items = 0
+        progress_percent = 0
+
     st.markdown(
         f"""
         <div class="tm-trip-cover" style="{cover_style}">
@@ -857,6 +921,21 @@ for trip in trips:
 
             <div class="tm-trip-budget">
                 Бюджет: <span>{budget:.0f} {currency}</span>
+            </div>
+
+            <div class="tm-preparation">
+                <div class="tm-preparation-header">
+                    <span>✅ Подготовка: {completed_items} из {total_items}</span>
+                    <span class="tm-preparation-percent">
+                        {progress_percent}%
+                    </span>
+                </div>
+                <div class="tm-preparation-track">
+                    <div
+                        class="tm-preparation-fill"
+                        style="width: {progress_percent}%"
+                    ></div>
+                </div>
             </div>
         </div>
         """
