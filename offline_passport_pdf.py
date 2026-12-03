@@ -913,9 +913,7 @@ def build_offline_passport_pdf(
             )
 
             if activity_address:
-                location_details = (
-                    "Адрес рядом с точкой: " + activity_address
-                )
+                location_details = ""
             elif coordinates:
                 location_details = "Координаты: " + coordinates
             else:
