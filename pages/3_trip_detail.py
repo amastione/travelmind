@@ -4183,7 +4183,7 @@ with tab_weather:
 
 with tab_budget:
     st.markdown(
-        '<div class="tm-section-title">◫ Бюджет и фактические расходы</div>',
+        '<div class="tm-section-title">💰 Бюджет и фактические расходы</div>',
         unsafe_allow_html=True,
     )
 
