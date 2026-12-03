@@ -2747,7 +2747,7 @@ st.caption(
         "☀️  Погода",
         "💰  Бюджет и расходы",
         "✅  Подготовка",
-        "✦  Советы",
+        "✧  Советы",
         "💬  Изменить с AI",
         "📱  Я в поездке",
         "⌘  Данные AI",
@@ -2912,7 +2912,7 @@ with tab_route:
                 )
 
                 if tip:
-                    st.caption(f"✦ {tip}")
+                    st.caption(f"✧ {tip}")
 
                 map_action_col, replace_action_col = st.columns(
                     [1, 1],
@@ -3738,7 +3738,7 @@ with tab_map:
                                 "Команда подготовлена. Откройте вкладку "
                                 "«💬 Изменить с AI», при необходимости "
                                 "отредактируйте текст и нажмите "
-                                "«✦ Обновить маршрут с AI»."
+                                "«✧ Обновить маршрут с AI»."
                             )
 
 # ==========================================================
@@ -4107,7 +4107,7 @@ with tab_weather:
         # --------------------------------------------------
 
         st.markdown(
-            '<div class="tm-section-title">✦ Адаптация маршрута под погоду</div>',
+            '<div class="tm-section-title">✧ Адаптация маршрута под погоду</div>',
             unsafe_allow_html=True,
         )
 
@@ -4136,7 +4136,7 @@ with tab_weather:
         )
 
         if st.button(
-            "✦ Подготовить AI-команду с учётом погоды",
+            "✧ Подготовить AI-команду с учётом погоды",
             key=f"prepare_weather_ai_request_{trip_id}",
             use_container_width=True,
         ):
@@ -4577,8 +4577,8 @@ with tab_budget:
 
     tab_all_expenses, tab_manual_expenses = st.tabs(
         [
-            "◫ Все расходы маршрута",
-            "✦ Внеплановые расходы",
+            "💵 Все расходы маршрута",
+            "✧ Внеплановые расходы",
         ]
     )
 
@@ -4812,7 +4812,7 @@ with tab_budget:
 
             if budget_rows:
                 st.markdown(
-                    '<div class="tm-section-title">◫ Структура бюджета</div>',
+                    '<div class="tm-section-title">💰 Структура бюджета</div>',
                     unsafe_allow_html=True,
                 )
 
@@ -5219,7 +5219,7 @@ with tab_budget:
 
 with tab_tips:
     st.markdown(
-        '<div class="tm-section-title">✦ Полезное для поездки</div>',
+        '<div class="tm-section-title">✧ Полезное для поездки</div>',
         unsafe_allow_html=True,
     )
     # ======================================================
@@ -5320,13 +5320,13 @@ with tab_tips:
     wow_moments = data.get("wow_moments") or []
 
     if wow_moments:
-        st.subheader("✦ Главные впечатления")
+        st.subheader("✧ Главные впечатления")
 
         for moment in wow_moments:
             st.markdown(
                 (
                     '<div class="tm-tip-card">'
-                    f'✦ {escape(text_value(moment))}'
+                    f'✧ {escape(text_value(moment))}'
                     '</div>'
                 ),
                 unsafe_allow_html=True,
@@ -5757,7 +5757,7 @@ with tab_edit:
         )
 
         edit_submitted = st.form_submit_button(
-            "✦ Обновить маршрут с AI",
+            "✧ Обновить маршрут с AI",
             use_container_width=True,
         )
 
@@ -5768,7 +5768,7 @@ with tab_edit:
             st.warning("Напишите, что нужно изменить в маршруте.")
         else:
             with st.spinner(
-                "✦ AI обновляет маршрут, бюджет и рекомендации… "
+                "✧ AI обновляет маршрут, бюджет и рекомендации… "
                 "обычно это занимает 20–60 секунд."
             ):
                 try:
