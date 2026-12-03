@@ -5367,7 +5367,7 @@ with tab_tips:
                         args=(trip_id, user_id, item_key),
                     )
         
-        
+        packing = data.get("packing") or []
         if packing:
             with st.expander(
                 "🎒 Что взять с собой",
