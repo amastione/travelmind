@@ -2576,31 +2576,78 @@ st.markdown(
 )
 
 # ==========================================================
-# МЕТРИКИ
+# МЕТРИКИ И КОНТРОЛЬ БЮДЖЕТА
 # ==========================================================
 
 expenses = db.get_expenses(trip_id)
 
-plan_sum = sum(as_float(item["cost_plan"]) for item in expenses)
-actual_sum = sum(as_float(item["cost_actual"]) for item in expenses)
-total_cost = as_float(data.get("total_cost"), plan_sum)
+# Сумма, рассчитанная из пунктов маршрута и плановых расходов.
+plan_sum = sum(
+    as_float(item["cost_plan"])
+    for item in expenses
+)
 
-if total_cost <= 0:
-    total_cost = plan_sum
+# Реальные траты, которые пользователь отметил во время поездки.
+actual_sum = sum(
+    as_float(item["cost_actual"])
+    for item in expenses
+)
+
+# Оценка полной стоимости, которую вернул AI в JSON маршрута.
+ai_total_cost = as_float(data.get("total_cost"), plan_sum)
+
+if ai_total_cost <= 0:
+    ai_total_cost = plan_sum
+
+# Лимит, который пользователь указал при создании поездки.
+trip_budget = as_float(trip["budget"])
+
+# Если у старой поездки не указан лимит, используем оценку AI,
+# чтобы карточка бюджета всё равно не была пустой.
+if trip_budget <= 0:
+    trip_budget = ai_total_cost
+
+planned_difference = trip_budget - plan_sum
+actual_remaining = trip_budget - actual_sum
 
 metric_1, metric_2, metric_3, metric_4 = st.columns(4)
 
 with metric_1:
-    st.metric("Общий бюджет поездки", format_money(total_cost, curr))
+    st.metric(
+        "Ваш лимит",
+        format_money(trip_budget, curr),
+    )
 
 with metric_2:
-    st.metric("Внесено по факту", format_money(actual_sum, curr))
+    st.metric(
+        "План по маршруту",
+        format_money(plan_sum, curr),
+        delta=format_money(planned_difference, curr),
+        delta_color=(
+            "normal"
+            if planned_difference >= 0
+            else "inverse"
+        ),
+    )
 
 with metric_3:
-    st.metric("План по расходам", format_money(plan_sum, curr))
+    st.metric(
+        "Потрачено по факту",
+        format_money(actual_sum, curr),
+        delta=(
+            f"Остаток: {format_money(actual_remaining, curr)}"
+        ),
+        delta_color=(
+            "normal"
+            if actual_remaining >= 0
+            else "inverse"
+        ),
+    )
 
 with metric_4:
-    st.metric("Дней в маршруте", len(data.get("days", [])))
+    st.metric(
+        "Дней в маршруте",
+       
 
 # ==========================================================
 # ВКЛАДКИ
