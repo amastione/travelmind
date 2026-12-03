@@ -180,5 +180,76 @@ def search_cities(query: str) -> list[dict[str, Any]]:
     results.sort(key=sort_key)
 
     return results[:5]
+@st.cache_data(ttl=24 * 60 * 60, show_spinner=False)
+def get_address_by_coordinates(
+    lat: float,
+    lon: float,
+) -> str:
+    """
+    Возвращает адрес рядом с координатами через DaData.
 
-    return results
+    Это адрес точки, а не подтверждённый адрес заведения.
+    Если адрес недоступен, возвращает пустую строку.
+    """
+    import math
+
+    try:
+        latitude = float(lat)
+        longitude = float(lon)
+    except (TypeError, ValueError):
+        return ""
+
+    if not (
+        math.isfinite(latitude)
+        and math.isfinite(longitude)
+        and -90 <= latitude <= 90
+        and -180 <= longitude <= 180
+    ):
+        return ""
+
+    api_key = st.secrets.get("DADATA_API_KEY", "")
+
+    if not api_key:
+        return ""
+
+    url = (
+        "https://suggestions.dadata.ru"
+        "/suggestions/api/4_1/rs/geolocate/address"
+    )
+
+    headers = {
+        "Authorization": f"Token {api_key}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+
+    payload = {
+        "lat": latitude,
+        "lon": longitude,
+        "count": 1,
+        "radius_meters": 100,
+    }
+
+    try:
+        response = requests.post(
+            url,
+            headers=headers,
+            json=payload,
+            timeout=8,
+        )
+        response.raise_for_status()
+
+        suggestions = response.json().get("suggestions") or []
+
+        if not suggestions:
+            return ""
+
+        suggestion = suggestions[0]
+
+        if not isinstance(suggestion, dict):
+            return ""
+
+        return str(suggestion.get("value") or "").strip()
+
+    except (requests.RequestException, ValueError, TypeError):
+        return ""
