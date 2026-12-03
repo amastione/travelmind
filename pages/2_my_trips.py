@@ -807,7 +807,16 @@ for trip in trips:
         travel_type=travel_type,
         cover_profile=cover_profile,
     )
-    
+    st.caption(
+        str(
+            cover_selector.get_cover_metadata(
+                destination=destination_raw,
+                start_date=start_date_raw,
+                travel_type=travel_type,
+                cover_profile=cover_profile,
+            )
+        )
+    )
 
     cover_style = build_cover_style(
         cover_url=cover_url,
