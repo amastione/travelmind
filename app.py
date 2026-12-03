@@ -815,8 +815,6 @@ footer {
     padding-top: 0 !important;
 }
 
-</style>
-"""
 
 /* Активная вкладка остаётся чисто белой */
 [data-testid="stTabs"] button[role="tab"][aria-selected="true"],
