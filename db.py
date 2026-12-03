@@ -1415,3 +1415,28 @@ def replace_trip_activity(
         )
 # Создание базы при импорте модуля.
 init()
+
+def update_trip_data_only(
+    trip_id: int,
+    user_id: int,
+    updated_data: dict,
+):
+    """Обновляет только JSON маршрута, не меняя бюджет и расходы."""
+    import json
+
+    with _conn() as connection:
+        cursor = connection.execute(
+            """
+            UPDATE trips
+            SET data = ?
+            WHERE id = ? AND user_id = ?
+            """,
+            (
+                json.dumps(updated_data, ensure_ascii=False),
+                trip_id,
+                user_id,
+            ),
+        )
+
+        if cursor.rowcount == 0:
+            raise ValueError("Поездка не найдена или недоступна.")
