@@ -410,12 +410,16 @@ def select_cover_profile(
     cover_profile: Any = None,
 ) -> str:
     """
-    Возвращает итоговый профиль.
+    Возвращает итоговый профиль обложки.
 
-    Если у новой поездки есть корректный AI-профиль — берём его.
-    Если нет — используем fallback-правила.
+    AI-профиль имеет приоритет, но для Москвы учитывается сезон:
+    профиль "moscow" в зимние месяцы превращается в "moscow_winter".
     """
     ai_profile = normalize_cover_profile(cover_profile)
+
+    # AI определил Москву, а сезон определяем по реальной дате поездки.
+    if ai_profile == "moscow" and get_season(start_date) == "winter":
+        return "moscow_winter"
 
     if ai_profile:
         return ai_profile
@@ -425,7 +429,6 @@ def select_cover_profile(
         start_date=start_date,
         travel_type=travel_type,
     )
-
 
 def select_cover_filename(
     destination: Any,
