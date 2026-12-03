@@ -24,7 +24,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import db
-
+from preparation_checklist import get_preparation_checklist
 import site_access
 import weather
 import history
@@ -63,80 +63,8 @@ def save_checklist_checkbox(
         is_completed=bool(st.session_state.get(item_key, False)),
     )
 
-def get_preparation_checklist(data: dict) -> list[tuple[str, list[str]]]:
-    """
-    Формирует полезный чек-лист подготовки без нового запроса к AI.
 
-    Используются уже сгенерированные маршрут, активности, проживание
-    и список вещей. Никакие сведения о бронированиях не утверждаются:
-    приложение предлагает только проверить или сохранить информацию.
-    """
-    days = data.get("days") or []
-    hotels = data.get("hotels") or []
-    accommodation = data.get("accommodation") or {}
 
-    activities = []
-
-    for day in days:
-        if isinstance(day, dict):
-            activities.extend(day.get("activities") or [])
-
-    has_paid_activities = any(
-        float(activity.get("cost") or 0) > 0
-        for activity in activities
-        if isinstance(activity, dict)
-    )
-
-    has_transport = any(
-        str(activity.get("type") or "").upper() == "T"
-        for activity in activities
-        if isinstance(activity, dict)
-    )
-
-    has_accommodation = bool(hotels or accommodation)
-
-    before_trip = [
-        "Проверить даты поездки и общий бюджет",
-        "Сохранить маршрут TravelMind на телефон",
-        "Скачать офлайн-карту района поездки",
-    ]
-
-    if has_accommodation:
-        before_trip.append(
-            "Сравнить варианты проживания и уточнить условия бронирования"
-        )
-
-    if has_paid_activities:
-        before_trip.append(
-            "Проверить необходимость предварительных билетов "
-            "для платных мест"
-        )
-
-    if has_transport:
-        before_trip.append(
-            "Проверить время отправления и способ добраться "
-            "до первой точки маршрута"
-        )
-
-    shortly_before = [
-        "Проверить актуальный прогноз погоды",
-        "Уточнить режим работы ключевых мест",
-        "Сохранить адрес проживания и контакты офлайн",
-        "Проверить баланс карты, наличные и способы оплаты",
-    ]
-
-    departure_day = [
-        "Проверить документы, билеты и подтверждения бронирований",
-        "Зарядить телефон и пауэрбанк",
-        "Проверить маршрут до точки отправления",
-        "Взять банковскую карту и небольшой запас наличных",
-    ]
-
-    return [
-        ("До поездки", before_trip),
-        ("За 1–3 дня до поездки", shortly_before),
-        ("В день выезда", departure_day),
-    ]
 
 def build_live_activity_key(
     day_data: dict,
