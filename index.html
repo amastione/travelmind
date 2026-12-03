@@ -32,6 +32,26 @@
       border: none;
       display: block;
     }
+    iframe {
+      border: none !important;
+      outline: none !important;
+    }
+
+    /* Убираем скругления и внешние отступы */
+    body {
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+
+    /* Растягиваем приложение на весь экран */
+    iframe {
+      position: fixed;
+      inset: 0;
+      width: 100vw !important;
+      height: 100dvh !important;
+      border: 0 !important;
+    }
   </style>
 </head>
 
