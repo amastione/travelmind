@@ -907,11 +907,16 @@ def build_offline_passport_pdf(
                     )
                 )
 
-            if coordinates:
+            activity_address = _text(
+                activity.get("address"),
+                "",
+            )
+
+            if activity_address:
                 activity_content.append(Spacer(1, 5))
                 activity_content.append(
                     _paragraph(
-                        f"Координаты: {coordinates}",
+                        "Адрес рядом с точкой: " + activity_address,
                         styles["small"],
                     )
                 )
