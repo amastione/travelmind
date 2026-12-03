@@ -550,16 +550,40 @@ if generated_trip_id:
             use_container_width=True,
             key="open_generated_trip",
         ):
-            auth.remember_trip(int(generated_trip_id))
-
+            from address_background import start_address_lookup
+    
+            opened_trip_id = int(generated_trip_id)
+    
+            auth.remember_trip(opened_trip_id)
+    
+            # Запускаем уточнение адресов в фоне.
+            # Открытие страницы не ждёт завершения запросов DaData.
+            try:
+                start_address_lookup(
+                    trip_id=opened_trip_id,
+                    user_id=user_id,
+                    api_key=str(
+                        st.secrets.get("DADATA_API_KEY", "") or ""
+                    ),
+                )
+            except Exception:
+                # Проблема с запуском уточнения адресов
+                # не должна мешать открытию маршрута.
+                import logging
+    
+                logging.getLogger(__name__).exception(
+                    "Не удалось запустить уточнение адресов "
+                    "для поездки %s",
+                    opened_trip_id,
+                )
+    
             reset_new_trip_form()
-
+    
             st.session_state.pop("generated_trip_id", None)
             st.session_state.pop("generated_tokens_in", None)
             st.session_state.pop("generated_tokens_out", None)
-
+    
             st.switch_page("pages/3_trip_detail.py")
-
     with new_column:
         if st.button(
             "✨ Создать ещё одну поездку",
