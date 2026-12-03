@@ -7,8 +7,26 @@
 - на карточках «Мои путешествия».
 """
 
+import hashlib
 from typing import Any
 
+def checklist_item_key(
+    trip_id: int,
+    section: str,
+    item_text: str,
+) -> str:
+    """
+    Создаёт стабильный ключ конкретного пункта чек-листа.
+
+    Формат совпадает с ключами, уже сохранёнными в БД.
+    """
+    raw_value = (
+        f"{trip_id}|{section}|{item_text}"
+    ).encode("utf-8")
+
+    item_hash = hashlib.sha1(raw_value).hexdigest()[:12]
+
+    return f"checklist_{trip_id}_{item_hash}"
 
 def get_preparation_checklist(
     data: dict[str, Any],
