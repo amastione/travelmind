@@ -1,0 +1,88 @@
+"""
+Общая логика чек-листа подготовки к поездке TravelMind.
+
+Используется:
+- на странице детального маршрута;
+- в PDF-паспорте;
+- на карточках «Мои путешествия».
+"""
+
+from typing import Any
+
+
+def get_preparation_checklist(
+    data: dict[str, Any],
+) -> list[tuple[str, list[str]]]:
+    """
+    Формирует чек-лист подготовки без нового запроса к AI.
+
+    Используются сохранённые данные маршрута: активности,
+    проживание и список вещей. Приложение не утверждает факт
+    бронирований — только предлагает проверить информацию.
+    """
+    days = data.get("days") or []
+    hotels = data.get("hotels") or []
+    accommodation = data.get("accommodation") or {}
+
+    activities = []
+
+    for day in days:
+        if isinstance(day, dict):
+            activities.extend(day.get("activities") or [])
+
+    has_paid_activities = any(
+        float(activity.get("cost") or 0) > 0
+        for activity in activities
+        if isinstance(activity, dict)
+    )
+
+    has_transport = any(
+        str(activity.get("type") or "").upper() == "T"
+        for activity in activities
+        if isinstance(activity, dict)
+    )
+
+    has_accommodation = bool(hotels or accommodation)
+
+    before_trip = [
+        "Проверить даты поездки и общий бюджет",
+        "Сохранить маршрут TravelMind на телефон",
+        "Скачать офлайн-карту района поездки",
+    ]
+
+    if has_accommodation:
+        before_trip.append(
+            "Сравнить варианты проживания и уточнить условия бронирования"
+        )
+
+    if has_paid_activities:
+        before_trip.append(
+            "Проверить необходимость предварительных билетов "
+            "для платных мест"
+        )
+
+    if has_transport:
+        before_trip.append(
+            "Проверить время отправления и способ добраться "
+            "до первой точки маршрута"
+        )
+
+    shortly_before = [
+        "Проверить актуальный прогноз погоды",
+        "Уточнить режим работы ключевых мест",
+        "Сохранить адрес проживания и контакты офлайн",
+        "Проверить баланс карты, наличные и способы оплаты",
+    ]
+
+    departure_day = [
+        "Проверить документы, билеты и подтверждения бронирований",
+        "Зарядить телефон и пауэрбанк",
+        "Проверить маршрут до точки отправления",
+        "Взять банковскую карту и небольшой запас наличных",
+    ]
+
+    return [
+        ("До поездки", before_trip),
+        ("За 1–3 дня до поездки", shortly_before),
+        ("В день выезда", departure_day),
+    ]
