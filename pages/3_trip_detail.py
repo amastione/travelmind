@@ -2712,7 +2712,7 @@ try:
     )
 
     st.download_button(
-        "⬇ Скачать офлайн-паспорт поездки (PDF)",
+        "📄 Скачать офлайн-паспорт поездки (PDF)",
         data=offline_passport_pdf,
         file_name=f"travelmind_offline_passport_{trip_id}.pdf",
         mime="application/pdf",
