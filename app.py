@@ -798,6 +798,26 @@ h3 {
     opacity: 1 !important;
 }
 
+/* PWA: скрываем служебные элементы Streamlit внутри iframe */
+[data-testid="stHeader"],
+[data-testid="stToolbar"],
+[data-testid="stStatusWidget"],
+[data-testid="stAppDeployButton"],
+[data-testid="stMainMenu"],
+.viewerBadge_container__1QSob,
+.viewerBadge_link__qRIco,
+footer {
+    display: none !important;
+}
+
+/* Убираем служебный верхний отступ приложения */
+[data-testid="stAppViewContainer"] > .main {
+    padding-top: 0 !important;
+}
+
+</style>
+"""
+
 /* Активная вкладка остаётся чисто белой */
 [data-testid="stTabs"] button[role="tab"][aria-selected="true"],
 [data-testid="stTabs"] button[role="tab"][aria-selected="true"] *,
