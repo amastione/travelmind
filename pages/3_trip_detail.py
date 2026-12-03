@@ -5261,6 +5261,7 @@ with tab_tips:
         )
     
         checklist_sections = get_preparation_checklist(data)
+        packing = data.get("packing") or []
     
         all_checklist_items = []
     
@@ -5365,7 +5366,8 @@ with tab_tips:
                         on_change=save_checklist_checkbox,
                         args=(trip_id, user_id, item_key),
                     )
-    
+        
+        
         if packing:
             with st.expander(
                 "🎒 Что взять с собой",
