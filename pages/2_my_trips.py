@@ -19,7 +19,7 @@ st.set_page_config(
     layout="wide",
 )
 
-
+site_access.require_site_access()
 
 # Без авторизации не пускаем на страницу.
 user_id = auth.require_auth()
