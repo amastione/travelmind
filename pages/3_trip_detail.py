@@ -10,7 +10,6 @@ import folium
 import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
-import inspect
 
 import ai
 import auth
@@ -2693,10 +2692,7 @@ st.caption(
 # ==========================================================
 # ОФЛАЙН-ПАСПОРТ ПОЕЗДКИ PDF
 # ==========================================================
-st.caption(
-    "PDF DEBUG: "
-    + str(inspect.signature(build_offline_passport_pdf))
-)
+
 try:
     passport_checklist_sections = get_preparation_checklist(data)
 
