@@ -913,10 +913,19 @@ def build_offline_passport_pdf(
             )
 
             if activity_address:
+                location_details = (
+                    "Адрес рядом с точкой: " + activity_address
+                )
+            elif coordinates:
+                location_details = "Координаты: " + coordinates
+            else:
+                location_details = ""
+
+            if location_details:
                 activity_content.append(Spacer(1, 5))
                 activity_content.append(
                     _paragraph(
-                        "Адрес: " + activity_address,
+                        location_details,
                         styles["small"],
                     )
                 )
