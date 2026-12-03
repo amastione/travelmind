@@ -1213,9 +1213,89 @@ def build_offline_passport_pdf(
             story.append(Spacer(1, 0.16 * cm))
 
     # ==========================================================
-    # 7. ЭКСТРЕННЫЕ ДАННЫЕ
+    # 7. ЛИЧНЫЕ ВЕЩИ ПОЛЬЗОВАТЕЛЯ
     # ==========================================================
-    story.extend(_section_title("6. Экстренные данные и офлайн-заметки", styles))
+    if personal_items:
+        story.extend(_section_title("6. Мои вещи", styles))
+
+        story.append(
+            _paragraph(
+                "Личный список вещей, добавленный вами в TravelMind.",
+                styles["small"],
+            )
+        )
+        story.append(Spacer(1, 0.12 * cm))
+
+        personal_items_rows = []
+
+        for personal_item in personal_items:
+            item_title = _text(
+                _value(personal_item, "title", ""),
+                "Вещь без названия",
+            )
+
+            is_completed = bool(
+                _value(personal_item, "is_completed", 0)
+            )
+
+            item_status = (
+                "☑ Собрано"
+                if is_completed
+                else "☐ Не собрано"
+            )
+
+            status_color = (
+                SUCCESS_COLOR
+                if is_completed
+                else MUTED_COLOR
+            )
+
+            personal_items_rows.append(
+                [
+                    _paragraph(
+                        item_title,
+                        styles["table_cell"],
+                    ),
+                    Paragraph(
+                        item_status,
+                        ParagraphStyle(
+                            (
+                                "PersonalItemStatus"
+                                f"{len(personal_items_rows)}"
+                            ),
+                            parent=styles["table_cell"],
+                            textColor=status_color,
+                            alignment=TA_LEFT,
+                        ),
+                    ),
+                ]
+            )
+
+        personal_items_table = Table(
+            personal_items_rows,
+            colWidths=[12.4 * cm, 4.1 * cm],
+        )
+
+        personal_items_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 0.35, BORDER_COLOR),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
+
+        story.append(personal_items_table)
+    
+    # ==========================================================
+    # 8. ЭКСТРЕННЫЕ ДАННЫЕ
+    # ==========================================================
+    story.extend(_section_title("7. Экстренные данные и офлайн-заметки", styles))
 
     story.append(
         _paragraph(
