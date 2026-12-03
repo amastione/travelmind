@@ -2598,6 +2598,10 @@ ai_total_cost = as_float(data.get("total_cost"), plan_sum)
 
 if ai_total_cost <= 0:
     ai_total_cost = plan_sum
+    
+# Сохраняем прежнее имя для существующих блоков страницы:
+# например, раздела расходов ниже.
+total_cost = ai_total_cost
 
 # Лимит, который пользователь указал при создании поездки.
 trip_budget = as_float(trip["budget"])
