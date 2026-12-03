@@ -104,3 +104,44 @@ def get_preparation_checklist(
         ("За 1–3 дня до поездки", shortly_before),
         ("В день выезда", departure_day),
     ]
+def get_preparation_progress(
+    trip_id: int,
+    data: dict[str, Any],
+    checklist_statuses: dict[str, bool],
+) -> tuple[int, int, int]:
+    """
+    Считает прогресс подготовки конкретной поездки.
+
+    Возвращает:
+    - количество выполненных пунктов;
+    - общее количество пунктов;
+    - процент выполнения от 0 до 100.
+
+    В расчёт попадают только пункты, которые пользователь реально
+    видит в разделе подготовки данного маршрута.
+    """
+    checklist_sections = get_preparation_checklist(data)
+
+    total_items = 0
+    completed_items = 0
+
+    for section_title, section_items in checklist_sections:
+        for item_text in section_items:
+            total_items += 1
+
+            item_key = checklist_item_key(
+                trip_id=trip_id,
+                section=section_title,
+                item_text=item_text,
+            )
+
+            if checklist_statuses.get(item_key, False):
+                completed_items += 1
+
+    progress_percent = (
+        round((completed_items / total_items) * 100)
+        if total_items
+        else 0
+    )
+
+    return completed_items, total_items, progress_percent
