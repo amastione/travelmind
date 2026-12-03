@@ -4578,7 +4578,7 @@ with tab_budget:
     tab_all_expenses, tab_manual_expenses = st.tabs(
         [
             "💵 Все расходы маршрута",
-            "✧ Внеплановые расходы",
+            "💸 Внеплановые расходы",
         ]
     )
 
