@@ -5347,6 +5347,12 @@ with tab_tips:
                     st.rerun()
 
         for section_title, section_items in checklist_sections:
+            # Этот раздел выводится ниже отдельным блоком вместе
+            # с личными вещами пользователя. В общем цикле его
+            # пропускаем, чтобы не создать чекбоксы с теми же key.
+            if section_title == "Что взять с собой":
+                continue
+
             with st.expander(
                 f"📌 {section_title}",
                 expanded=False,
@@ -5359,7 +5365,7 @@ with tab_tips:
                         section=section_title,
                         item_text=safe_item_text,
                     )
-    
+
                     st.checkbox(
                         safe_item_text,
                         key=item_key,
