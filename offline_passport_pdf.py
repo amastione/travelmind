@@ -257,12 +257,14 @@ def build_offline_passport_pdf(
     checklist_sections: list[tuple[str, list[str]]],
     checklist_statuses: dict[str, bool],
     checklist_key_builder,
+    personal_items: list[Any] | None = None,
 ) -> bytes:
     """
     Собирает офлайн-паспорт поездки в PDF и возвращает его как bytes.
 
     AI-запросы не выполняются: используются только данные сохранённой поездки.
     """
+    personal_items = personal_items or []
     regular_font, bold_font = _register_cyrillic_font()
 
     buffer = BytesIO()
