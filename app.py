@@ -17,10 +17,9 @@ st.set_page_config(
     layout="centered",
     initial_sidebar_state="expanded",
 )
-import os
 
-st.write("ICON EXISTS:", os.path.exists("static/apple-touch-icon.png"))
-st.write("ICON PATH:", os.path.abspath("static/apple-touch-icon.png"))
+
+
 
 branding.apply_clean_layout()
 site_access.require_site_access()
