@@ -916,7 +916,7 @@ def build_offline_passport_pdf(
                 activity_content.append(Spacer(1, 5))
                 activity_content.append(
                     _paragraph(
-                        "Адрес рядом с точкой: " + activity_address,
+                        "Адрес: " + activity_address,
                         styles["small"],
                     )
                 )
