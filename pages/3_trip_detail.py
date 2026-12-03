@@ -148,7 +148,29 @@ if not trip_id:
         st.switch_page("pages/2_my_trips.py")
 
     st.stop()
+# ==========================================================
+# ПРОВЕРКА ФОНОВОГО УТОЧНЕНИЯ АДРЕСОВ
+# ==========================================================
+from address_background import get_address_lookup_status
 
+
+if get_address_lookup_status(trip_id, user_id) == "running":
+
+    @st.fragment(run_every="2s")
+    def show_address_lookup_progress():
+        status = get_address_lookup_status(trip_id, user_id)
+
+        if status == "running":
+            st.caption(
+                "📍 Уточняем адреса в фоне. "
+                "Маршрут и скачивание PDF уже доступны."
+            )
+        else:
+            # Задача завершилась: перезапускаем страницу,
+            # чтобы прочитать актуальный JSON и пересобрать PDF.
+            st.rerun()
+
+    show_address_lookup_progress()
 trip = db.get_trip(trip_id, user_id)
 
 if not trip:
