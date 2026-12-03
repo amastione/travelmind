@@ -40,6 +40,7 @@ COVER_PROFILE_FILES = {
     "city_autumn": "city_autumn.webp",
     "city_winter": "city_winter.webp",
     "moscow": "moscow_summer.webp",
+    "moscow_winter": "moscow_winter.webp",
     "saint_peter": "saint_peter.webp",
     "sochi": "sochi.webp",
     "northern_city_autumn": "northern_city_autumn.webp",
