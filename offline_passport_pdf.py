@@ -934,7 +934,20 @@ def build_offline_passport_pdf(
                     )
                 )
             
-            
+            # QR-код для быстрого открытия точки в Яндекс Картах.
+            # Добавляется только если в маршруте есть координаты.
+            activity_qr = _yandex_maps_qr(lat, lon)
+
+            if activity_qr is not None:
+                activity_content.append(Spacer(1, 8))
+                activity_content.append(
+                    _paragraph(
+                        "QR-код: открыть точку в Яндекс Картах",
+                        styles["small"],
+                    )
+                )
+                activity_content.append(Spacer(1, 4))
+                activity_content.append(activity_qr)
 
             activity_table = Table(
                 [[
