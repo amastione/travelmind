@@ -24,31 +24,16 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import db
-from preparation_checklist import get_preparation_checklist
+from preparation_checklist import (
+    checklist_item_key,
+    get_preparation_checklist,
+)
 import site_access
 import weather
 import history
 import hashlib
 from offline_passport_pdf import build_offline_passport_pdf
 
-def checklist_item_key(
-    trip_id: int,
-    section: str,
-    item_text: str,
-) -> str:
-    """
-    Создаёт стабильный ключ для конкретного пункта чек-листа.
-
-    Хеш нужен, чтобы пункты с одинаковым названием из разных разделов
-    или разных поездок не пересекались между собой.
-    """
-    raw_value = (
-        f"{trip_id}|{section}|{item_text}"
-    ).encode("utf-8")
-
-    item_hash = hashlib.sha1(raw_value).hexdigest()[:12]
-
-    return f"checklist_{trip_id}_{item_hash}"
 
 def save_checklist_checkbox(
     trip_id: int,
