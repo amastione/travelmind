@@ -1026,23 +1026,35 @@ def build_offline_passport_pdf(
             )
         )
         story.append(hotel_table)
-
+        
     # ==========================================================
     # 5. БЮДЖЕТ И РАСХОДЫ
     # ==========================================================
-    story.extend(_section_title("4. Бюджет и расходы", styles))
+    story.extend(_section_title("4. Контроль бюджета", styles))
 
-    planned_total = 0.0
-    actual_total = 0.0
+    # Лимит пользователя хранится в таблице trips.
+    # Для старых поездок без лимита используем AI-оценку total_cost.
+    trip_budget = _money(_value(trip, "budget", 0))
 
-    for expense in expenses:
-        amount = _money(_value(expense, "amount", 0))
-        is_actual = bool(_value(expense, "is_actual", 0))
+    ai_total_cost = _money(data.get("total_cost"))
 
-        if is_actual:
-            actual_total += amount
-        else:
-            planned_total += amount
+    if trip_budget <= 0:
+        trip_budget = ai_total_cost
+
+    # expenses: cost_plan — стоимость из плана,
+    # cost_actual — фактическая трата, внесённая пользователем.
+    planned_total = sum(
+        _money(_value(expense, "cost_plan", 0))
+        for expense in expenses
+    )
+
+    actual_total = sum(
+        _money(_value(expense, "cost_actual", 0))
+        for expense in expenses
+    )
+
+    planned_remaining = trip_budget - planned_total
+    actual_remaining = trip_budget - actual_total
 
     budget_rows = [
         [
@@ -1050,34 +1062,54 @@ def build_offline_passport_pdf(
             _paragraph("Сумма", styles["table_head"]),
         ],
         [
-            _paragraph("Общий бюджет поездки", styles["table_cell"]),
+            _paragraph("Ваш лимит поездки", styles["table_cell"]),
             _paragraph(
-                _format_money(total_budget, currency),
+                _format_money(trip_budget, currency),
                 styles["table_cell_bold"],
             ),
         ],
         [
-            _paragraph("Плановые расходы в системе", styles["table_cell"]),
+            _paragraph("План по маршруту", styles["table_cell"]),
             _paragraph(
                 _format_money(planned_total, currency),
                 styles["table_cell"],
             ),
         ],
         [
-            _paragraph("Фактические расходы в системе", styles["table_cell"]),
+            _paragraph("Остаток после плана", styles["table_cell"]),
+            _paragraph(
+                _format_money(abs(planned_remaining), currency)
+                + (
+                    " (превышение)"
+                    if planned_remaining < 0
+                    else ""
+                ),
+                styles["table_cell"],
+            ),
+        ],
+        [
+            _paragraph(
+                "Потрачено по факту",
+                styles["table_cell"],
+            ),
             _paragraph(
                 _format_money(actual_total, currency),
                 styles["table_cell"],
             ),
         ],
         [
-            _paragraph("Резерв относительно общего бюджета", styles["table_cell"]),
             _paragraph(
-                _format_money(
-                    max(_money(total_budget) - planned_total, 0),
-                    currency,
-                ),
+                "Доступно по факту",
                 styles["table_cell"],
+            ),
+            _paragraph(
+                _format_money(abs(actual_remaining), currency)
+                + (
+                    " (лимит превышен)"
+                    if actual_remaining < 0
+                    else ""
+                ),
+                styles["table_cell_bold"],
             ),
         ],
     ]
@@ -1101,7 +1133,20 @@ def build_offline_passport_pdf(
             ]
         )
     )
+
     story.append(budget_table)
+
+    story.append(Spacer(1, 0.14 * cm))
+
+    story.append(
+        _paragraph(
+            "Расчёт сравнивает лимит, заданный при создании поездки, "
+            "с плановыми суммами маршрута и расходами, внесёнными "
+            "пользователем. Цены в PDF не являются подтверждением "
+            "актуальной стоимости билетов, отелей или заведений.",
+            styles["small"],
+        )
+    )
 
     # ==========================================================
     # 6. ЧЕК-ЛИСТ
