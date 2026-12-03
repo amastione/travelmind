@@ -838,7 +838,7 @@ for trip in trips:
         unsafe_allow_html=True,
     )
 
-    st.markdown(
+    st.html(
         f"""
         <div class="tm-trip-body">
             <div class="tm-trip-status-row">
@@ -859,8 +859,7 @@ for trip in trips:
                 Бюджет: <span>{budget:.0f} {currency}</span>
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
     st.write("")
