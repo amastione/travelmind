@@ -18,7 +18,26 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+st.html("""
+<script>
+(function() {
+    const icon = document.createElement('link');
+    icon.rel = 'apple-touch-icon';
+    icon.href = 'https://raw.githubusercontent.com/amastione/travelmind/main/static/apple-touch-icon.png';
+    document.head.appendChild(icon);
 
+    const title = document.createElement('meta');
+    title.name = 'apple-mobile-web-app-title';
+    title.content = 'TravelMind';
+    document.head.appendChild(title);
+
+    const capable = document.createElement('meta');
+    capable.name = 'apple-mobile-web-app-capable';
+    capable.content = 'yes';
+    document.head.appendChild(capable);
+})();
+</script>
+""", unsafe_allow_javascript=True)
 
 
 branding.apply_clean_layout()
