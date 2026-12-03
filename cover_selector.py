@@ -410,16 +410,15 @@ def select_cover_profile(
     cover_profile: Any = None,
 ) -> str:
     """
-    Возвращает итоговый профиль обложки.
+    Выбирает итоговый профиль обложки.
 
-    Для Москвы зимой сезонная обложка имеет высший приоритет,
-    даже если AI вернул общий профиль city_summer.
+    Для Москвы в декабре, январе и феврале всегда используется
+    moscow_winter — независимо от профиля, который вернул AI.
     """
     season = get_season(start_date)
     destination_group = detect_destination_group(destination)
 
-    # Жёсткое правило: Москва в декабре, январе и феврале
-    # всегда использует зимнюю обложку.
+    # Приоритетное сезонное правило для Москвы.
     if destination_group == "moscow" and season == "winter":
         return "moscow_winter"
 
