@@ -115,6 +115,11 @@ def _yandex_maps_qr(
             width=size,
             height=size,
         )
+
+        # При переносе строки таблицы ReportLab может обращаться
+        # к width/height, а Image использует drawWidth/drawHeight.
+        qr.width = qr.drawWidth
+        qr.height = qr.drawHeight
         qr.hAlign = "CENTER"
 
         return qr
