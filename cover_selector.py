@@ -412,14 +412,18 @@ def select_cover_profile(
     """
     Возвращает итоговый профиль обложки.
 
-    AI-профиль имеет приоритет, но для Москвы учитывается сезон:
-    профиль "moscow" в зимние месяцы превращается в "moscow_winter".
+    Для Москвы зимой сезонная обложка имеет высший приоритет,
+    даже если AI вернул общий профиль city_summer.
     """
-    ai_profile = normalize_cover_profile(cover_profile)
+    season = get_season(start_date)
+    destination_group = detect_destination_group(destination)
 
-    # AI определил Москву, а сезон определяем по реальной дате поездки.
-    if ai_profile == "moscow" and get_season(start_date) == "winter":
+    # Жёсткое правило: Москва в декабре, январе и феврале
+    # всегда использует зимнюю обложку.
+    if destination_group == "moscow" and season == "winter":
         return "moscow_winter"
+
+    ai_profile = normalize_cover_profile(cover_profile)
 
     if ai_profile:
         return ai_profile
