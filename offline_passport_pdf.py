@@ -935,79 +935,144 @@ def build_offline_passport_pdf(
                 )
             
 
-            activity_table = Table(
-                [[
-                    _paragraph(
-                        activity_time or f"{activity_index:02d}",
-                        styles["activity_time"],
-                    ),
-                    activity_content,
-                ]],
-                colWidths=[
-                    2.5 * cm,
-                    document.width - 2.5 * cm,
-                ],
-                splitInRow=1,
-            )
-
-            activity_table.setStyle(
-                TableStyle(
-                    [
-                        (
-                            "BACKGROUND",
-                            (0, 0),
-                            (0, -1),
-                            LIGHT_CYAN,
-                        ),
-                        (
-                            "BACKGROUND",
-                            (1, 0),
-                            (1, -1),
-                            colors.white,
-                        ),
-                        (
-                            "LINEBEFORE",
-                            (1, 0),
-                            (1, -1),
-                            1,
-                            BORDER_COLOR,
-                        ),
-                        (
-                            "LINEBELOW",
-                            (0, 0),
-                            (-1, -1),
-                            0.4,
-                            BORDER_COLOR,
-                        ),
-                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                        ("LEFTPADDING", (0, 0), (0, -1), 6),
-                        ("RIGHTPADDING", (0, 0), (0, -1), 6),
-                        ("LEFTPADDING", (1, 0), (1, -1), 12),
-                        ("RIGHTPADDING", (1, 0), (1, -1), 12),
-                        ("TOPPADDING", (0, 0), (-1, -1), 12),
-                        ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
-                    ]
-                )
-            )
-
-            story.append(activity_table)
-
-            # QR выводим отдельным Flowable, а не внутри Table:
-            # так ReportLab корректно рассчитывает его размер.
+            # QR создаётся отдельно и помещается в правую колонку
+            # карточки. Так он визуально привязан к конкретной точке.
             activity_qr = _yandex_maps_qr(lat, lon)
 
             if activity_qr is not None:
-                story.append(Spacer(1, 0.10 * cm))
-                story.append(
-                    _paragraph(
-                        "QR-код: открыть точку в Яндекс Картах",
-                        styles["small"],
+                activity_table = Table(
+                    [[
+                        _paragraph(
+                            activity_time or f"{activity_index:02d}",
+                            styles["activity_time"],
+                        ),
+                        activity_content,
+                        activity_qr,
+                    ]],
+                    colWidths=[
+                        2.25 * cm,
+                        document.width - 4.85 * cm,
+                        2.60 * cm,
+                    ],
+                    splitInRow=1,
+                )
+
+                activity_table.setStyle(
+                    TableStyle(
+                        [
+                            (
+                                "BACKGROUND",
+                                (0, 0),
+                                (0, -1),
+                                LIGHT_CYAN,
+                            ),
+                            (
+                                "BACKGROUND",
+                                (1, 0),
+                                (1, -1),
+                                colors.white,
+                            ),
+                            (
+                                "BACKGROUND",
+                                (2, 0),
+                                (2, -1),
+                                LIGHT_BLUE,
+                            ),
+                            (
+                                "LINEBEFORE",
+                                (1, 0),
+                                (1, -1),
+                                1,
+                                BORDER_COLOR,
+                            ),
+                            (
+                                "LINEBEFORE",
+                                (2, 0),
+                                (2, -1),
+                                0.6,
+                                BORDER_COLOR,
+                            ),
+                            (
+                                "LINEBELOW",
+                                (0, 0),
+                                (-1, -1),
+                                0.4,
+                                BORDER_COLOR,
+                            ),
+                            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                            ("ALIGN", (2, 0), (2, -1), "CENTER"),
+                            ("LEFTPADDING", (0, 0), (0, -1), 6),
+                            ("RIGHTPADDING", (0, 0), (0, -1), 6),
+                            ("LEFTPADDING", (1, 0), (1, -1), 12),
+                            ("RIGHTPADDING", (1, 0), (1, -1), 12),
+                            ("LEFTPADDING", (2, 0), (2, -1), 8),
+                            ("RIGHTPADDING", (2, 0), (2, -1), 8),
+                            ("TOPPADDING", (0, 0), (-1, -1), 12),
+                            ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
+                        ]
                     )
                 )
-                story.append(Spacer(1, 0.05 * cm))
-                story.append(activity_qr)
 
-            story.append(Spacer(1, 0.22 * cm))
+            else:
+                # Если координат нет, сохраняем обычную компактную
+                # двухколоночную карточку без пустой зоны справа.
+                activity_table = Table(
+                    [[
+                        _paragraph(
+                            activity_time or f"{activity_index:02d}",
+                            styles["activity_time"],
+                        ),
+                        activity_content,
+                    ]],
+                    colWidths=[
+                        2.5 * cm,
+                        document.width - 2.5 * cm,
+                    ],
+                    splitInRow=1,
+                )
+
+                activity_table.setStyle(
+                    TableStyle(
+                        [
+                            (
+                                "BACKGROUND",
+                                (0, 0),
+                                (0, -1),
+                                LIGHT_CYAN,
+                            ),
+                            (
+                                "BACKGROUND",
+                                (1, 0),
+                                (1, -1),
+                                colors.white,
+                            ),
+                            (
+                                "LINEBEFORE",
+                                (1, 0),
+                                (1, -1),
+                                1,
+                                BORDER_COLOR,
+                            ),
+                            (
+                                "LINEBELOW",
+                                (0, 0),
+                                (-1, -1),
+                                0.4,
+                                BORDER_COLOR,
+                            ),
+                            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                            ("LEFTPADDING", (0, 0), (0, -1), 6),
+                            ("RIGHTPADDING", (0, 0), (0, -1), 6),
+                            ("LEFTPADDING", (1, 0), (1, -1), 12),
+                            ("RIGHTPADDING", (1, 0), (1, -1), 12),
+                            ("TOPPADDING", (0, 0), (-1, -1), 12),
+                            ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
+                        ]
+                    )
+                )
+
+            story.append(activity_table)
+            story.append(Spacer(1, 9))
 
     # ==========================================================
     # 4. ПРОЖИВАНИЕ
