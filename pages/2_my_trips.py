@@ -1,7 +1,7 @@
 """Страница истории поездок: список, открытие и удаление."""
 
 import json
-from datetime import datetime
+from datetime import date, datetime
 from html import escape
 
 import streamlit as st
@@ -187,6 +187,57 @@ h3 {
 
 .tm-trip-budget span {
     color: #67E8F9;
+}
+
+/* ==========================================================
+   СТАТУС И ДЛИТЕЛЬНОСТЬ ПОЕЗДКИ
+   ========================================================== */
+
+.tm-trip-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    align-items: center;
+    margin-bottom: 0.85rem;
+}
+
+.tm-trip-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.34rem 0.68rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 750;
+}
+
+.tm-trip-status.upcoming {
+    border: 1px solid rgba(103, 232, 249, 0.34);
+    background: rgba(34, 211, 238, 0.10);
+    color: #A5F3FC;
+}
+
+.tm-trip-status.active {
+    border: 1px solid rgba(74, 222, 128, 0.38);
+    background: rgba(74, 222, 128, 0.12);
+    color: #BBF7D0;
+}
+
+.tm-trip-status.completed {
+    border: 1px solid rgba(167, 139, 250, 0.34);
+    background: rgba(139, 92, 246, 0.12);
+    color: #DDD6FE;
+}
+
+.tm-trip-status.unknown {
+    border: 1px solid rgba(148, 163, 184, 0.30);
+    background: rgba(148, 163, 184, 0.10);
+    color: #CBD5E1;
+}
+
+.tm-trip-duration {
+    color: #AAB8CE;
+    font-size: 0.84rem;
+    font-weight: 650;
 }
 
 .tm-empty {
@@ -431,6 +482,42 @@ def format_date_ru(value) -> str:
     except ValueError:
         return text
 
+def parse_trip_date(value):
+    """Преобразует дату маршрута в date или возвращает None."""
+    if not value:
+        return None
+
+    try:
+        return datetime.strptime(
+            str(value)[:10],
+            "%Y-%m-%d",
+        ).date()
+    except ValueError:
+        return None
+
+
+def get_trip_status(
+    start_date_value,
+    end_date_value,
+) -> tuple[str, str]:
+    """
+    Возвращает название статуса и CSS-класс карточки поездки.
+    """
+    start = parse_trip_date(start_date_value)
+    end = parse_trip_date(end_date_value)
+
+    if not start or not end:
+        return "Даты не указаны", "unknown"
+
+    today = date.today()
+
+    if today < start:
+        return "Скоро", "upcoming"
+
+    if start <= today <= end:
+        return "Сейчас в поездке", "active"
+
+    return "Завершена", "completed"
 
 def get_trip_data(trip) -> dict:
     """Безопасно читает JSON-данные AI-маршрута из поля data."""
@@ -685,6 +772,27 @@ for trip in trips:
     start_date_raw = trip_value(trip, "start_date", "")
     end_date_raw = trip_value(trip, "end_date", "")
 
+    trip_status, trip_status_class = get_trip_status(
+        start_date_raw,
+        end_date_raw,
+    )
+
+    start_date_object = parse_trip_date(start_date_raw)
+    end_date_object = parse_trip_date(end_date_raw)
+
+    if start_date_object and end_date_object:
+        trip_days_count = max(
+            (end_date_object - start_date_object).days + 1,
+            1,
+        )
+        trip_days_text = (
+            f"{trip_days_count} дн."
+            if trip_days_count != 1
+            else "1 день"
+        )
+    else:
+        trip_days_text = "Длительность не указана"
+
     travel_type = get_trip_travel_type(trip)
 
     # Для новых маршрутов профиль возвращает AI:
@@ -733,10 +841,20 @@ for trip in trips:
     st.markdown(
         f"""
         <div class="tm-trip-body">
+            <div class="tm-trip-status-row">
+                <span class="tm-trip-status {trip_status_class}">
+                    {trip_status}
+                </span>
+                <span class="tm-trip-duration">
+                    🗓️ {trip_days_text}
+                </span>
+            </div>
+
             <div class="tm-trip-meta">
                 📅 {start_date} — {end_date}<br>
                 👥 Путешественников: {people}
             </div>
+
             <div class="tm-trip-budget">
                 Бюджет: <span>{budget:.0f} {currency}</span>
             </div>
