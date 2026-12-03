@@ -41,6 +41,7 @@ def get_preparation_checklist(
     days = data.get("days") or []
     hotels = data.get("hotels") or []
     accommodation = data.get("accommodation") or {}
+    packing = data.get("packing") or []
 
     activities = []
 
@@ -99,11 +100,24 @@ def get_preparation_checklist(
         "Взять банковскую карту и небольшой запас наличных",
     ]
 
-    return [
+    checklist_sections = [
         ("До поездки", before_trip),
         ("За 1–3 дня до поездки", shortly_before),
         ("В день выезда", departure_day),
     ]
+
+    packing_items = [
+        str(item).strip()
+        for item in packing
+        if str(item).strip()
+    ]
+
+    if packing_items:
+        checklist_sections.append(
+            ("Что взять с собой", packing_items)
+        )
+
+    return checklist_sections
 def get_preparation_progress(
     trip_id: int,
     data: dict[str, Any],
