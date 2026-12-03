@@ -149,7 +149,7 @@ if not trip_id:
 
     st.stop()
 # ==========================================================
-# ПРОВЕРКА ФОНОВОГО УТОЧНЕНИЯ АДРЕСОВ
+# ТИХОЕ ОБНОВЛЕНИЕ ПОСЛЕ ПОЛУЧЕНИЯ АДРЕСОВ
 # ==========================================================
 from address_background import get_address_lookup_status
 
@@ -157,20 +157,15 @@ from address_background import get_address_lookup_status
 if get_address_lookup_status(trip_id, user_id) == "running":
 
     @st.fragment(run_every="2s")
-    def show_address_lookup_progress():
+    def refresh_when_addresses_ready():
         status = get_address_lookup_status(trip_id, user_id)
 
-        if status == "running":
-            st.caption(
-                "📍 Уточняем адреса в фоне. "
-                "Маршрут и скачивание PDF уже доступны."
-            )
-        else:
-            # Задача завершилась: перезапускаем страницу,
-            # чтобы прочитать актуальный JSON и пересобрать PDF.
+        if status != "running":
+            # Перечитываем поездку и пересобираем PDF
+            # после завершения фоновой задачи.
             st.rerun()
 
-    show_address_lookup_progress()
+    refresh_when_addresses_ready()
 trip = db.get_trip(trip_id, user_id)
 
 if not trip:
@@ -2711,85 +2706,7 @@ st.caption(
 # ==========================================================
 # ВКЛАДКИ
 # ==========================================================
-# ==========================================================
-# ПОЛУЧЕНИЕ АДРЕСОВ ЧЕРЕЗ DADATA
-# ==========================================================
-if st.button(
-    "📍 Уточнить адреса мест",
-    key=f"resolve_trip_addresses_{trip_id}",
-    use_container_width=True,
-):
-    from copy import deepcopy
-    from dadata import get_address_by_coordinates
 
-    updated_data = deepcopy(data)
-    found_count = 0
-    unresolved_count = 0
-
-    try:
-        with st.spinner("Получаем адреса через DaData…"):
-            for day_data in updated_data.get("days") or []:
-                if not isinstance(day_data, dict):
-                    continue
-
-                for activity in day_data.get("activities") or []:
-                    if not isinstance(activity, dict):
-                        continue
-
-                    # Уже сохранённые адреса не перезаписываем.
-                    if str(activity.get("address") or "").strip():
-                        continue
-
-                    lat = activity.get("lat")
-                    lon = activity.get("lon")
-
-                    if lat in (None, "") or lon in (None, ""):
-                        continue
-
-                    address = get_address_by_coordinates(lat, lon)
-
-                    if address:
-                        activity["address"] = address
-                        activity["address_source"] = (
-                            "dadata_reverse_geocoding"
-                        )
-                        found_count += 1
-                    else:
-                        unresolved_count += 1
-
-            if found_count:
-                db.update_trip_data_only(
-                    trip_id=trip_id,
-                    user_id=user_id,
-                    updated_data=updated_data,
-                )
-
-                # PDF ниже на этой странице получит обновлённые данные.
-                data = updated_data
-
-        if found_count:
-            st.success(
-                f"Получено и сохранено адресов: {found_count}."
-            )
-
-        if unresolved_count:
-            st.warning(
-                f"Не удалось получить адресов: {unresolved_count}. "
-                "Возможные причины: нет адреса рядом с точкой, "
-                "ограничения API или ошибка подключения."
-            )
-
-        if not found_count and not unresolved_count:
-            st.info(
-                "Все адреса уже заполнены либо в маршруте "
-                "нет точек с координатами."
-            )
-
-    except Exception as exc:
-        st.error(
-            "Не удалось сохранить адреса. "
-            f"Техническая причина: {exc}"
-        )
 # ==========================================================
 # ОФЛАЙН-ПАСПОРТ ПОЕЗДКИ PDF
 # ==========================================================
