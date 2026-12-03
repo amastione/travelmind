@@ -2647,7 +2647,40 @@ with metric_3:
 with metric_4:
     st.metric(
         "Дней в маршруте",
-       
+        len(data.get("days", [])),
+    )
+
+st.markdown("#### 💳 Контроль бюджета")
+
+if actual_sum > trip_budget:
+    st.error(
+        "🔴 Фактические траты превысили лимит на "
+        f"**{format_money(abs(actual_remaining), curr)}**."
+    )
+elif plan_sum > trip_budget:
+    st.warning(
+        "⚠️ План маршрута превышает ваш лимит на "
+        f"**{format_money(abs(planned_difference), curr)}**. "
+        "Проверьте дорогие пункты маршрута или скорректируйте бюджет."
+    )
+elif actual_sum > 0:
+    st.success(
+        "✅ Расходы под контролем. Сейчас доступно "
+        f"**{format_money(actual_remaining, curr)}** "
+        "из лимита поездки."
+    )
+else:
+    st.success(
+        "✅ План укладывается в бюджет. После плановых расходов "
+        "останется "
+        f"**{format_money(planned_difference, curr)}**."
+    )
+
+st.caption(
+    "Расчёт сравнивает ваш лимит с плановыми суммами маршрута "
+    "и расходами, внесёнными вами вручную. "
+    "Он не подтверждает актуальные цены билетов, отелей или заведений."
+)
 
 # ==========================================================
 # ВКЛАДКИ
