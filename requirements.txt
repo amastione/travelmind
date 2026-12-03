@@ -7,4 +7,4 @@ streamlit-folium
 requests
 streamlit-searchbox
 reportlab==4.2.5
-qrcode[pil]
+qrcode[pil]==8.2
